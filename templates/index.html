@@ -1,10 +1,83 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="sl">
 <head>
     <meta charset="UTF-8">
-    <title>Starting Page</title>
+    <title>Add to library</title>
 </head>
 <body>
-    TEST TEST TEST TEST TEST
+    <h1>Dodaj igro</h1>
+
+    <form method="POST">
+        <p>
+            Ime: <input type="text" name="gameName">
+        </p>
+
+        <p>
+            Razvijalec: <input type="text" name="dev">
+        </p>
+
+        <p>
+            Ure: <input type="number" name="hours">
+        </p>
+
+        <p>
+            Platforma:
+            <select name="platform">
+                <option value="PC">PC</option>
+                <option value="Mac">Mac</option>
+                <option value="Switch">Switch</option>
+                <option value="Playstation">PlayStation</option>
+                <option value="Xbox">Xbox</option>
+            </select>
+        </p>
+
+        <p>
+            Žanr:
+            <select name="genre">
+                <option value="Automation">Automation</option>
+                <option value="RPG">RPG</option>
+                <option value="BattleRoyale">Battle Royale</option>
+                <option value="Strategy">Strategy</option>
+                <option value="Adventure">Adventure</option>
+                <option value="Gacha">Gacha</option>
+                <option value="Souls">Souls-like</option>
+                <option value="MOBA">MOBA</option>
+            </select>
+        </p>
+
+        <p>
+            Oznake (ločeno z vejico): <br>
+            <input type="text" name="tags" size="60" placeholder="Sandbox, Multiplayer, Automation">
+        </p>
+
+        <p>
+            Number of achievements: <input type="number" name="achievementsMax">
+        </p>
+
+        <p>
+            Acquired achievements: <input type="number" name="achievementsGot">
+        </p>
+
+        <p>
+            Ocena:
+            <select name="rating">
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+                <option value="6">6</option>
+                <option value="7">7</option>
+                <option value="8">8</option>
+                <option value="9">9</option>
+                <option value="10">10</option>
+            </select>
+        </p>
+
+    </form>
+    {% if error %}
+        <p>{{ error }}</p>
+    {% endif %}
+
 </body>
 </html>

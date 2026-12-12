@@ -7,7 +7,7 @@ library = {
         "gameName": "Factorio",
         "dev": "Wube",
         "hours": 1194,
-        "genre": "automation",
+        "genre": "Automation",
         "tags": ["Automation", "Base building", "Sandbox", "Multiplayer"],
         "platform": "PC",
         "achievementsMax": 88,
@@ -18,6 +18,24 @@ library = {
 
 @app.route("/")
 def hello_world():
-    return render_template("index.html")
+    error = ""
+
+    if request.method == "POST":
+        gameName = request.form["gameName"].strip()
+        dev = request.form["dev"]
+        hours = request.form["hours"]
+        genre = request.form["genre"]
+        platform = request.form["platform"]
+        tags = request.form["tags"]
+        achievementsMax = request.form["achievementsMax"]
+        achievementsGot = request.form["achievementsGot"]
+        rating = request.form["rating"]
+
+        if "" in [gameName, dev.strip(), tags.strip()]:
+            error = "Field cannot be blank"
+        elif int(hours) < 0 or achievementsMax < 0 or achievementsGot < 0:
+            error = "Hours cannot be negative"
+
+    return render_template("index.html", error=error)
 
 app.run(debug=True)
