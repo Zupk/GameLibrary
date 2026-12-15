@@ -2,7 +2,7 @@
 <html lang="sl">
 <head>
     <meta charset="UTF-8">
-    <title>Add to library</title>
+    <title>Moje igre</title>
 </head>
 <body>
     <h1>Dodaj igro</h1>
@@ -21,6 +21,10 @@
         </p>
 
         <p>
+            Cena: <input type="number" name="price">
+        </p>
+
+        <p> <!-- could add a "..." option for no selection and an error in app.py for it-->
             Platforma:
             <select name="platform">
                 <option value="PC">PC</option>
@@ -31,7 +35,7 @@
             </select>
         </p>
 
-        <p>
+        <p> <!-- could add a "..." option for no selection and an error in app.py for it-->
             Žanr:
             <select name="genre">
                 <option value="Automation">Automation</option>
@@ -58,7 +62,7 @@
             Acquired achievements: <input type="number" name="achievementsGot">
         </p>
 
-        <p>
+        <p> <!-- could add a 0 option that in the details of the game would display "no rating"-->
             Ocena:
             <select name="rating">
                 <option value="1">1</option>
@@ -73,11 +77,19 @@
                 <option value="10">10</option>
             </select>
         </p>
-
+        
+        <p><button type="submit">Dodaj igrico</button></p>
     </form>
     {% if error %}
         <p>{{ error }}</p>
     {% endif %}
-
+    <h2>Dodane igrice ({{ library|length }}): </h2>
+    <ul> <!-- make ts look better -->
+        {% for id in library %}
+            <li>
+                <a href="/library/{{ id }}">{{ library[id].gameName }}</a>
+            </li>
+        {% endfor %}
+    </ul>
 </body>
 </html>
