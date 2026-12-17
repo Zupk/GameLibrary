@@ -1,3 +1,4 @@
+import json
 from flask import Flask, render_template, request, redirect
 
 app = Flask(__name__)
@@ -17,6 +18,37 @@ library = {
         # add a category for images
     }
 }
+# library_save = json.dumps(library)
+# print(library_save)
+"""
+with open("library.json", "w", encoding="utf-8") as file:
+    json.dump(library, file, indent=4, ensure_ascii=False)
+
+with open("library.json", "r") as file:
+    library_json = json.load(file)
+"""
+
+def save_library(data):
+    with open("library.json", "w", encoding="utf-8") as file:
+        json.dump(data, file, indent=4, ensure_ascii=False)
+
+def saved_library():
+    with open("library.json", "r") as file:
+        library_json = json.load(file)
+
+    conv = ("hours", "price", "achievementsMax", "achievementsGot", "rating")
+
+    return {
+        int(game_id): {
+            **game_data,
+            **{
+                field: int(str(game_data[field]))
+                for field in conv
+                if field in game_data and game_data[field] not in ("", None)
+            },
+        }
+        for game_id, game_data in library_json.items()
+    }
 
 
 
@@ -40,6 +72,10 @@ def lib():
             error += "Izpolni vse podatke. "
         elif hours < 0 or achievementsMax < 0 or achievementsGot < 0 or price < 0:
             error += "Števila ne morajo biti negativna. "
+        elif achievementsGot > achievementsMax:
+            error += "Nemoras imeti vec achievementov kot je mozno brt 😭"
+        elif "..." in [genre, platform]:
+            error += "Izpolni vse podatke. "
 
         if error == "":
             tag = []
@@ -47,6 +83,7 @@ def lib():
                 t = t.strip()
                 if t != "":
                     tag.append(t)
+
 
             new_id = len(library) + 1
             library[new_id] = {
@@ -63,13 +100,15 @@ def lib():
                 # add a category for images
             }
 
+            save_library(library)
+
             return redirect("/")
 
     return render_template("index.html",library=library, error=error)
 
 
-@app.route("/game/<int:id_game>")
-def game(id_game):
+@app.route("/library/<int:id_game>")
+def games(id_game):
     if id_game not in library:
         return "Ta igra ne obstaja."
 
