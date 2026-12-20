@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="sl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ game.gameName }}</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --line: #2b2c39;
+      --panel: #191a25;
+      --muted: #b2b4c8;
+      --accent: #b09aff;
+    }
+    * { box-sizing: border-box }
+    body {
+      margin: 0;
+      background: #101117;
+      color: #f7f7ff;
+      font: 16px/1.5 system-ui, sans-serif;
+      overflow-wrap: anywhere;
+    }
+    h1, h2, p, dl, dd, ul { margin: 0 }
+    h1 { font-size: clamp(2rem,4vw,2.85rem); line-height: 1.15; letter-spacing: -.045em }
+    h2 { font-size: 1.35rem; letter-spacing: -.025em }
+    a { color: inherit; text-decoration: none }
+    :focus-visible { outline: 3px solid #c9baff; outline-offset: 4px }
+    svg { width: 1.22em; height: 1.22em; flex: none; vertical-align: middle }
+    .wrap { width: min(1180px, 91%); margin: auto }
+    header { background: #14151e; border-bottom: 1px solid var(--line) }
+    nav, .row, .brand, .btn, .score { display: flex; align-items: center; gap: .55rem }
+    nav { min-height: 78px; justify-content: space-between }
+    .brand { font-size: 1.52rem; font-weight: 800; letter-spacing: -.05em }
+    .brand svg { width: 36px; height: 36px }
+    .btn {
+      justify-content: center;
+      background: #6142cf;
+      color: white;
+      border: 1px solid #876cf0;
+      border-radius: 11px;
+      padding: 0 1.1rem;
+      min-height: 46px;
+      font: 650 .94rem system-ui, sans-serif;
+      cursor: pointer;
+    }
+    .btn:hover { background: #7354e4 }
+    .muted { color: var(--muted) }
+    .row svg { color: var(--accent) }
+    .cover {
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background: radial-gradient(ellipse at top left, #423575, transparent 80%), #22243c;
+      color: #c4b8ff;
+    }
+    .cover > svg { width: 28%; height: auto; opacity: .7 }
+    .cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
+    .score {
+      position: absolute;
+      right: 14px;
+      top: 14px;
+      background: #0c0d16ed;
+      color: white;
+      border: 1px solid #ffffff30;
+      border-radius: 9px;
+      padding: .3rem .6rem;
+      font-size: .88rem;
+      font-weight: 700;
+      gap: .32rem;
+    }
+    .score svg { color: #ffd273; fill: currentColor; width: 1em }
+    .score small { color: #c5c6d5; font-weight: 500; margin-left: -.18rem }
+    @media (max-width: 520px) {
+      nav { min-height: 68px }
+      .btn { padding-inline: .8rem }
+    }
+    .back:hover { color: white }
+    main { padding: clamp(32px,6vw,84px) 0 }
+    .hero { display: grid; grid-template-columns: 1.15fr 1fr; gap: clamp(25px,4vw,60px); align-items: center }
+    .cover { border-radius: 20px; aspect-ratio: 1.78; box-shadow: 0 16px 42px #0004 }
+    .meta { color: var(--accent); font-weight: 650; margin-bottom: 12px; flex-wrap: wrap }
+    .meta span { background: #30294b; padding: 3px 11px; border-radius: 7px }
+    h1 { font-size: clamp(2.2rem,4.6vw,4rem) }
+    h1 + p { font-size: 1.1rem; margin-top: 10px }
+    ul { list-style: none; padding: 0; margin-top: 24px; flex-wrap: wrap }
+    li { font-size: .88rem; padding: 5px 13px; border-radius: 20px; background: #20212d; border: 1px solid #373846 }
+    dl, section { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: clamp(20px,3vw,34px) }
+    dl { display: grid; grid-template-columns: repeat(3,1fr); margin: 40px 0 20px }
+    dl div + div { border-left: 1px solid #393947; padding-left: 12% }
+    dt { color: var(--muted) }
+    dd { font-size: clamp(1.35rem,2.4vw,2rem); font-weight: 650; margin-top: 6px }
+    section > div { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 12px }
+    strong { margin-left: .7rem; color: var(--accent) }
+    progress { display: block; width: 100%; margin-top: 20px; border: none; height: 12px; border-radius: 12px; overflow: hidden; background: #363747 }
+    progress::-webkit-progress-bar { background: #363747 }
+    progress::-webkit-progress-value { background: #a58aff; border-radius: 12px }
+    progress::-moz-progress-bar { background: #a58aff; border-radius: 12px }
+    @media (max-width: 780px) {
+      .hero, dl { grid-template-columns: minmax(0,1fr) }
+      .back { font-size: .9rem }
+      dl { margin-top: 25px; gap: 14px }
+      dl div { display: flex; justify-content: space-between; gap: 12px; align-items: center; flex-wrap: wrap }
+      dl div + div { border: none; padding: 14px 0 0; border-top: 1px solid var(--line) }
+      dd { font-size: 1.1rem; margin: 0 }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <nav class="wrap" aria-label="Glavna navigacija">
+      <a class="brand" href="/">
+        <svg viewBox="0 0 36 36" aria-hidden="true">
+          <path fill="#9273ff" d="M1 22l17 9 17-9v5l-17 9L1 27z"/>
+          <path fill="#ad97ff" d="M1 14l17 9 17-9v5l-17 9L1 19z"/>
+          <path fill="#c6b7ff" fill-rule="evenodd" d="M1 11L18 2l17 9-17 9zM14 7v8l10-4z"/>
+        </svg>
+        Zupko's Library
+      </a>
+      <a class="row muted back" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4l7-7M4 12l7 7"/></svg> Nazaj v knjižnico</a>
+    </nav>
+  </header>
+  <main class="wrap">
+    <div class="hero">
+      <div class="cover">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5h8q4 0 5 5l1.5 7q.5 4-3 3l-4-4h-7l-4 4q-3.5 1-3-3L3 10q1-5 5-5z M6 10.5h4M8 8.5v4M15 11.5h.2M18 9h.2"/></svg>
+        {% if game.url %}
+          <img src="{{ game.url }}" alt="Naslovnica igre {{ game.gameName }}" onerror="this.hidden=true">
+        {% endif %}
+        <span class="score">
+          {% if game.rating %}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3 6.4 7 1-5 5 1.2 7-6.2-3.3-6.2 3.3 1.2-7-5-5 7-1z"/></svg> {{ game.rating }}<small>/10</small>
+          {% else %}
+            Brez ocene
+          {% endif %}
+        </span>
+      </div>
+      <div>
+        <p class="row meta"><span>{{ game.platform }}</span> {{ game.genre }}</p>
+        <h1>{{ game.gameName }}</h1>
+        <p class="muted">Razvijalec · {{ game.dev }}</p>
+        <ul class="row" aria-label="Oznake">
+          {% for tag in game.tags %}
+            <li>{{ tag }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+
+    <dl>
+      <div>
+        <dt class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 6v6l4 2"/></svg> Čas igranja</dt>
+        <dd>{{ game.hours }} h</dd>
+      </div>
+      <div>
+        <dt>Cena</dt>
+        <dd>{{ '%.2f'|format(game.price)|replace('.', ',') }} €</dd>
+      </div>
+      <div>
+        <dt>Cena na uro</dt>
+        <dd>
+          {% if game.hours %}
+            {{ '%.2f'|format((game.price / game.hours)|round(2, 'ceil'))|replace('.', ',') }} €
+          {% else %}
+            Še ni igrano
+          {% endif %}
+        </dd>
+      </div>
+    </dl>
+
+    {% set percent = 0 %}
+    {% if game.achievementsMax %}
+      {% set percent = (game.achievementsGot / game.achievementsMax * 100)|round(2, 'ceil') %}
+    {% endif %}
+    <section>
+      <div>
+        <h2 class="row" id="achievements"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v5q0 7-6 7T6 8zM6 5H2q0 7 5 7m11-7h4q0 7-5 7M12 15v6m-5 0h10"/></svg> Dosežki</h2>
+        <p>{{ game.achievementsGot }} / {{ game.achievementsMax }}
+          <strong>{{ percent|string|replace('.', ',') }} %</strong>
+        </p>
+      </div>
+      <progress aria-labelledby="achievements" max="100" value="{{ percent }}"></progress>
+    </section>
+  </main>
+</body>
+</html>

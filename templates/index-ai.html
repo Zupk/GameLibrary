@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="sl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Moja knjižnica</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --line: #2b2c39;
+      --panel: #191a25;
+      --muted: #b2b4c8;
+      --accent: #b09aff;
+    }
+    * { box-sizing: border-box }
+    body {
+      margin: 0;
+      background: #101117;
+      color: #f7f7ff;
+      font: 16px/1.5 system-ui, sans-serif;
+      overflow-wrap: anywhere;
+    }
+    h1, h2, p, dl, dd, ul { margin: 0 }
+    h1 { font-size: clamp(2rem,4vw,2.85rem); line-height: 1.15; letter-spacing: -.045em }
+    h2 { font-size: 1.35rem; letter-spacing: -.025em }
+    a { color: inherit; text-decoration: none }
+    :focus-visible { outline: 3px solid #c9baff; outline-offset: 4px }
+    svg { width: 1.22em; height: 1.22em; flex: none; vertical-align: middle }
+    .wrap { width: min(1180px, 91%); margin: auto }
+    header { background: #14151e; border-bottom: 1px solid var(--line) }
+    nav, .row, .brand, .btn, .score { display: flex; align-items: center; gap: .55rem }
+    nav { min-height: 78px; justify-content: space-between }
+    .brand { font-size: 1.52rem; font-weight: 800; letter-spacing: -.05em }
+    .brand svg { width: 36px; height: 36px }
+    .btn {
+      justify-content: center;
+      background: #6142cf;
+      color: white;
+      border: 1px solid #876cf0;
+      border-radius: 11px;
+      padding: 0 1.1rem;
+      min-height: 46px;
+      font: 650 .94rem system-ui, sans-serif;
+      cursor: pointer;
+    }
+    .btn:hover { background: #7354e4 }
+    .muted { color: var(--muted) }
+    .row svg { color: var(--accent) }
+    .cover {
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background: radial-gradient(ellipse at top left, #423575, transparent 80%), #22243c;
+      color: #c4b8ff;
+    }
+    .cover > svg { width: 28%; height: auto; opacity: .7 }
+    .cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
+    .score {
+      position: absolute;
+      right: 14px;
+      top: 14px;
+      background: #0c0d16ed;
+      color: white;
+      border: 1px solid #ffffff30;
+      border-radius: 9px;
+      padding: .3rem .6rem;
+      font-size: .88rem;
+      font-weight: 700;
+      gap: .32rem;
+    }
+    .score svg { color: #ffd273; fill: currentColor; width: 1em }
+    .score small { color: #c5c6d5; font-weight: 500; margin-left: -.18rem }
+    @media (max-width: 520px) {
+      nav { min-height: 68px }
+      .btn { padding-inline: .8rem }
+    }
+    .toolbar, .foot, .between { display: flex; justify-content: space-between; align-items: center; gap: 1rem }
+    .toolbar { margin: clamp(32px,5vw,68px) 0 34px; flex-wrap: wrap }
+    .stats { margin-top: 15px; flex-wrap: wrap; font-size: .96rem }
+    .stats b { color: white; font-weight: 650 }
+    .stats span + span { margin-left: .55rem; padding-left: 1.1rem; border-left: 1px solid #3c3d4c }
+    .search { display: flex; gap: 10px; width: min(100%, 430px) }
+    input, select, .quiet, .searchbox {
+      background: #1b1c27;
+      border: 1px solid #393a4b;
+      border-radius: 11px;
+      color: inherit;
+      font: inherit;
+      min-height: 48px;
+      min-width: 0;
+      padding: 0 .85rem;
+    }
+    input::placeholder { color: #a4a6ba }
+    .searchbox { display: flex; flex: 1; padding: 0 }
+    .searchbox input { flex: 1; border: 0; background: transparent }
+    .quiet { cursor: pointer; display: grid; place-items: center; color: #d3d4e4; width: 50px }
+    .searchbox button { background: transparent; border: 0 }
+    .quiet:hover { background: #303144; color: white }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,310px),1fr)); gap: 24px; padding-bottom: 4rem }
+    .card, .empty, dialog { background: var(--panel); border: 1px solid var(--line); border-radius: 18px }
+    .card { display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 10px 24px #0002 }
+    .card:hover, .card:focus-visible { border-color: #947af2 }
+    .cover { aspect-ratio: 1.82 }
+    .info { padding: 19px 21px; flex: 1 }
+    .info p { margin-top: 7px; font-size: .92rem }
+    .platform { background: #30294b; color: #cabbff; padding: 2px 9px; border-radius: 6px; font-weight: 650; font-size: .8rem }
+    .foot { margin: 0 21px; border-top: 1px solid var(--line); padding: 15px 0; font-size: .94rem; font-weight: 600 }
+    .foot > svg { color: var(--muted) }
+    .card:hover .foot > svg { color: var(--accent) }
+    @media (prefers-reduced-motion: no-preference) {
+      .card, .cover img { transition: transform .24s ease, border-color .24s ease }
+      .card:hover { transform: translateY(-4px) }
+      .card:hover img { transform: scale(1.035) }
+    }
+    .empty { grid-column: 1/-1; text-align: center; padding: 4rem 1rem }
+    .empty > svg { font-size: 2rem; color: var(--accent); margin-bottom: 1rem }
+    .empty a { color: var(--accent); text-decoration: underline }
+    dialog { width: min(640px,95%); padding: clamp(16px,4vw,32px); color: inherit; max-height: 92dvh }
+    dialog::backdrop { background: #06070ed9 }
+    body:has(dialog[open]) { overflow: hidden }
+    .fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; margin-top: 18px }
+    .fields label { display: grid; gap: 6px; font-size: .92rem; color: #dddfee }
+    .fields input, select { background: #11121a; font-size: 1rem; width: 100% }
+    .wide { grid-column: 1/-1 }
+    .error { background: #45212f; color: #ffccd7; padding: 12px; border-radius: 10px; margin-top: 12px }
+    @media (max-width: 520px) {
+      .fields { grid-template-columns: minmax(0,1fr) }
+      .toolbar { gap: 24px; margin-bottom: 22px }
+      .stats { font-size: .87rem }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <nav class="wrap" aria-label="Glavna navigacija">
+      <a class="brand" href="/">
+        <svg viewBox="0 0 36 36" aria-hidden="true">
+          <path fill="#9273ff" d="M1 22l17 9 17-9v5l-17 9L1 27z"/>
+          <path fill="#ad97ff" d="M1 14l17 9 17-9v5l-17 9L1 19z"/>
+          <path fill="#c6b7ff" fill-rule="evenodd" d="M1 11L18 2l17 9-17 9zM14 7v8l10-4z"/>
+        </svg>
+        Zupko's Library
+      </a>
+      <button type="button" class="btn" aria-haspopup="dialog" onclick="document.getElementById('add').showModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg> Dodaj igro</button>
+    </nav>
+  </header>
+  <main class="wrap">
+    {% set search = request.args.get('search', '') if request.method == 'GET' else '' %}
+    <div class="toolbar">
+      <div>
+        <h1>Moja knjižnica</h1>
+        <p class="row stats muted" aria-live="polite">
+          <span class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5h8q4 0 5 5l1.5 7q.5 4-3 3l-4-4h-7l-4 4q-3.5 1-3-3L3 10q1-5 5-5z M6 10.5h4M8 8.5v4M15 11.5h.2M18 9h.2"/></svg> Igre <b>{{ library|length }}</b></span>
+          <span class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 6v6l4 2"/></svg> Čas igranja <b>{{ library.values()|sum(attribute='hours') }} h</b></span>
+        </p>
+      </div>
+      <form class="search" method="GET" action="/" role="search">
+        <div class="searchbox">
+          <input type="text" name="search" aria-label="Poišči igro po imenu" placeholder="Poišči igro po imenu …" value="{{ search }}">
+          <button type="submit" class="quiet" aria-label="Išči" title="Išči"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M16 16l5 5"/></svg></button>
+        </div>
+        <a class="quiet" href="/" aria-label="Ponastavi iskanje" title="Ponastavi iskanje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg></a>
+      </form>
+    </div>
+
+    <div class="grid">
+      {% for id, game in library.items() %}
+        <a class="card" href="/library/{{ id }}">
+          <div class="cover">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5h8q4 0 5 5l1.5 7q.5 4-3 3l-4-4h-7l-4 4q-3.5 1-3-3L3 10q1-5 5-5z M6 10.5h4M8 8.5v4M15 11.5h.2M18 9h.2"/></svg>
+            {% if game.url %}
+              <img src="{{ game.url }}" alt="Naslovnica igre {{ game.gameName }}" onerror="this.hidden=true">
+            {% endif %}
+            <span class="score">
+              {% if game.rating %}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3 6.4 7 1-5 5 1.2 7-6.2-3.3-6.2 3.3 1.2-7-5-5 7-1z"/></svg> {{ game.rating }}<small>/10</small>
+              {% else %}
+                Brez ocene
+              {% endif %}
+            </span>
+          </div>
+          <div class="info">
+            <h2>{{ game.gameName }}</h2>
+            <p class="row muted"><span class="platform">{{ game.platform }}</span> {{ game.genre }}</p>
+          </div>
+          <div class="foot">
+            <span class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 6v6l4 2"/></svg> {{ game.hours }} h</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16l-7-7m7 7-7 7"/></svg>
+          </div>
+        </a>
+      {% else %}
+        <div class="empty">
+          {% if search %}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M16 16l5 5"/></svg>
+            <h2>Ni zadetkov za »{{ search }}«</h2>
+            <a href="/">Prikaži vse igre</a>
+          {% else %}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5h8q4 0 5 5l1.5 7q.5 4-3 3l-4-4h-7l-4 4q-3.5 1-3-3L3 10q1-5 5-5z M6 10.5h4M8 8.5v4M15 11.5h.2M18 9h.2"/></svg>
+            <h2>Knjižnica je prazna</h2>
+            <p class="muted">Za začetek izberi »Dodaj igro«.</p>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+
+    <dialog id="add" aria-labelledby="heading">
+      <div class="between">
+        <h2 id="heading">Dodaj igro</h2>
+        <button class="quiet" type="button" aria-label="Zapri" onclick="this.closest('dialog').close()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M5 19L19 5"/></svg></button>
+      </div>
+      {% if error %}
+        <p role="alert" class="error">{{ error }}</p>
+      {% endif %}
+      <form class="fields" method="POST">
+        <label>Ime igre<input type="text" name="gameName" autofocus></label>
+        <label>Razvijalec<input type="text" name="dev"></label>
+        <label>Ure igranja<input type="number" name="hours"></label>
+        <label>Cena (€)<input type="number" name="price" step="0.01"></label>
+        <label>Platforma
+          <select name="platform">
+            <option value="...">...</option>
+            <option value="PC">PC</option>
+            <option value="Mac">Mac</option>
+            <option value="Switch">Switch</option>
+            <option value="Playstation">PlayStation</option>
+            <option value="Xbox">Xbox</option>
+          </select>
+        </label>
+        <label>Žanr
+          <select name="genre">
+            <option value="...">...</option>
+            <option value="Automation">Automation</option>
+            <option value="RPG">RPG</option>
+            <option value="Battle Royale">Battle Royale</option>
+            <option value="Strategy">Strategy</option>
+            <option value="Adventure">Adventure</option>
+            <option value="Gacha">Gacha</option>
+            <option value="Souls-like">Souls-like</option>
+            <option value="MOBA">MOBA</option>
+          </select>
+        </label>
+        <label class="wide">Oznake (ločene z vejico)
+          <input type="text" name="tags" placeholder="Sandbox, Multiplayer, Automation">
+        </label>
+        <label>Vsi dosežki<input type="number" name="achievementsMax"></label>
+        <label>Pridobljeni dosežki<input type="number" name="achievementsGot"></label>
+        <label>Ocena
+          <select name="rating" required>
+            {% for n in range(1, 11) %}
+              <option value="{{ n }}">{{ n }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>URL slike (neobvezno)<input type="url" name="url" placeholder="https://…"></label>
+        <button class="wide btn" type="submit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg> Dodaj igro</button>
+      </form>
+    </dialog>
+    {% if error %}
+      <script>document.getElementById('add').showModal()</script>
+    {% endif %}
+  </main>
+</body>
+</html>
