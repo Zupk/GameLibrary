@@ -3,6 +3,8 @@ from flask import Flask, render_template, request, redirect
 
 app = Flask(__name__)
 
+
+
 library_def = {
     1: {
         "gameName": "Factorio",
@@ -54,24 +56,24 @@ def lib():
     if request.method == "POST":
         gameName = request.form["gameName"].strip()
         dev = request.form["dev"]
-        hours = int(request.form["hours"])
-        price = float(request.form["price"])
+        hours = request.form["hours"]
+        price = request.form["price"]
         genre = request.form["genre"]
         platform = request.form["platform"]
         tags_all = request.form["tags"]
-        achievementsMax = int(request.form["achievementsMax"])
-        achievementsGot = int(request.form["achievementsGot"])
+        achievementsMax = request.form["achievementsMax"]
+        achievementsGot = request.form["achievementsGot"]
         rating = int(request.form["rating"])
         url = request.form["url"]
 
-        if "" in [gameName, dev.strip(), tags_all.strip()]:
-            error += "Izpolni vse podatke. "
-        elif hours < 0 or achievementsMax < 0 or achievementsGot < 0 or price < 0:
-            error += "Števila ne morajo biti negativna. "
+        if "" in [gameName, dev.strip(), tags_all.strip(), hours, price, achievementsMax, achievementsGot]:
+            error = "Izpolni vse podatke. "
+        elif int(hours) < 0 or int(achievementsMax) < 0 or int(achievementsGot) < 0 or float(price) < 0:
+            error = "Števila ne morajo biti negativna. "
         elif achievementsGot > achievementsMax:
-            error += "Nemoras imeti vec achievementov kot je mozno brt 😭"
+            error = "Nemoras imeti vec achievementov kot je mozno brt 😭"
         elif "..." in [genre, platform]:
-            error += "Izpolni vse podatke. "
+            error = "Izpolni vse podatke. "
 
         if error == "":
             tag = []
@@ -85,20 +87,30 @@ def lib():
             library[new_id] = {
                 "gameName": gameName,
                 "dev": dev,
-                "hours": hours,
-                "price": price,
+                "hours": int(hours),
+                "price": float(price),
                 "genre": genre,
                 "tags": tag,
                 "platform": platform,
-                "achievementsMax": achievementsMax,
-                "achievementsGot": achievementsGot,
+                "achievementsMax": int(achievementsMax),
+                "achievementsGot": int(achievementsGot),
                 "rating": rating,
                 "url": url
             }
 
             save_library(library)
-
             return redirect("/")
+
+    if request.method == "GET":
+        filtered_library = {}
+        search = request.args.get("search", "").lower()
+        for game_id, game in library.items():
+            if search in game["gameName"].lower():
+                filtered_library[game_id] = game
+
+        return render_template("index.html", library=filtered_library, error=error)
+
+
 
     return render_template("index.html",library=library, error=error)
 

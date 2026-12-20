@@ -5,12 +5,21 @@
     <title>{{ game.gameName }}</title>
 </head>
 <body>
-    <img src="{{ game.url }}" alt="Naslovnica igre" width="500"></img>
+    {% if game.url %}
+        <img src="{{ game.url }}" alt="Naslovnica igre" width="500">
+    {% endif %}
     <h1>{{ game.gameName }}</h1>
     <p>Razvijalec: {{ game.dev}} </p>
     <p>Ure: {{ game.hours }}</p>
     <p>Cena: {{game.price}}€</p>
-    <p>Eurov na uro igranja: {{ (game.price / game.hours) | round(2, 'ceil') }}€</p>
+    <p>
+        Eurov na uro igranja:
+        {% if game.hours %}
+            {{ (game.price / game.hours) | round(2, 'ceil') }}€
+        {% else %}
+            Ni še igral.
+        {% endif %}
+    </p>
     <p>Žanr: {{ game.genre }} </p>
 
     <p>Oznake:  </p>

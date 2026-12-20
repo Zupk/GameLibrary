@@ -25,7 +25,7 @@
         </p>
 
         <p>
-            Cena: <input type="number" name="price">
+            Cena: <input type="number" name="price" step="0.01">
         </p>
 
         <p> <!-- could add a "..." option for no selection and an error in app.py for it-->
@@ -71,7 +71,6 @@
         <p> <!-- could add a 0 option that in the details of the game would display "no rating"-->
             Ocena:
             <select name="rating" required>
-                <option value="0">0</option>
                 <option value="1">1</option>
                 <option value="2">2</option>
                 <option value="3">3</option>
@@ -91,12 +90,19 @@
         <p><button type="submit">Dodaj igrico</button></p>
     </form>
 
+    <form method="GET" action="/">
+        <input type="text" name="search" placeholder="Poišči igro">
+        <button type="submit">Išči</button>
+    </form>
+    <a href="/">Ponastavi filtre</a>
+
     <h2>Dodane igrice ({{ library|length }}): </h2>
+    <h3>Skupne ure vseh igric: {{ library.values() | sum(attribute="hours") }} ur </h3>
     <ul> <!-- make ts look better -->
         {% for id in library %}
             <li>
                 <a href="/library/{{ id }}">{{ library[id].gameName }}</a>
-                - {{ library[id].platform }}, {{ library[id].genre }}
+                - {{ library[id].platform }}, {{ library[id].genre }}, {{ library[id].hours }} ur
             </li>
         {% endfor %}
     </ul>
