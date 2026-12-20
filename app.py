@@ -3,7 +3,7 @@ from flask import Flask, render_template, request, redirect
 
 app = Flask(__name__)
 
-library = {
+library_def = {
     1: {
         "gameName": "Factorio",
         "dev": "Wube",
@@ -14,8 +14,8 @@ library = {
         "platform": "PC",
         "achievementsMax": 88,
         "achievementsGot": 79,
-        "rating": 10
-        # add a category for images
+        "rating": 10,
+        "url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/427520/b45c330f8fcf3368074b64957981e000b5e485a1/capsule_616x353.jpg?t=1792752343"
     }
 }
 # library_save = json.dumps(library)
@@ -28,28 +28,23 @@ with open("library.json", "r") as file:
     library_json = json.load(file)
 """
 
-def save_library(data):
+def save_library(li):
     with open("library.json", "w", encoding="utf-8") as file:
-        json.dump(data, file, indent=4, ensure_ascii=False)
+        json.dump(li, file, indent=4, ensure_ascii=False)
 
 def saved_library():
-    with open("library.json", "r") as file:
-        library_json = json.load(file)
-
-    conv = ("hours", "price", "achievementsMax", "achievementsGot", "rating")
+    try:
+        with open("library.json", "r", encoding="utf-8") as file:
+            library_json = json.load(file)
+    except FileNotFoundError:
+        save_library(library_def)
+        return dict(library_def)
 
     return {
-        int(game_id): {
-            **game_data,
-            **{
-                field: int(str(game_data[field]))
-                for field in conv
-                if field in game_data and game_data[field] not in ("", None)
-            },
-        }
+        int(game_id): game_data
         for game_id, game_data in library_json.items()
     }
-
+library = saved_library()
 
 
 @app.route("/", methods=["GET", "POST"])
@@ -60,13 +55,14 @@ def lib():
         gameName = request.form["gameName"].strip()
         dev = request.form["dev"]
         hours = int(request.form["hours"])
-        price = int(request.form["price"])
+        price = float(request.form["price"])
         genre = request.form["genre"]
         platform = request.form["platform"]
         tags_all = request.form["tags"]
         achievementsMax = int(request.form["achievementsMax"])
         achievementsGot = int(request.form["achievementsGot"])
         rating = int(request.form["rating"])
+        url = request.form["url"]
 
         if "" in [gameName, dev.strip(), tags_all.strip()]:
             error += "Izpolni vse podatke. "
@@ -85,7 +81,7 @@ def lib():
                     tag.append(t)
 
 
-            new_id = len(library) + 1
+            new_id = max(library, default=0) + 1
             library[new_id] = {
                 "gameName": gameName,
                 "dev": dev,
@@ -96,8 +92,8 @@ def lib():
                 "platform": platform,
                 "achievementsMax": achievementsMax,
                 "achievementsGot": achievementsGot,
-                "rating": rating
-                # add a category for images
+                "rating": rating,
+                "url": url
             }
 
             save_library(library)

@@ -84,6 +84,9 @@
                 <option value="10">10</option>
             </select>
         </p>
+        <p>
+            Url slike: <input type="url" name="url" size="80" placeholder="https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/427520/b45c330f8fcf3368074b64957981e000b5e485a1/capsule_616x353.jpg?t=1792752343">
+        </p>
         
         <p><button type="submit">Dodaj igrico</button></p>
     </form>
@@ -93,6 +96,7 @@
         {% for id in library %}
             <li>
                 <a href="/library/{{ id }}">{{ library[id].gameName }}</a>
+                - {{ library[id].platform }}, {{ library[id].genre }}
             </li>
         {% endfor %}
     </ul>
