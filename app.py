@@ -70,7 +70,7 @@ def lib():
             error = "Izpolni vse podatke. "
         elif int(hours) < 0 or int(achievementsMax) < 0 or int(achievementsGot) < 0 or float(price) < 0:
             error = "Števila ne morajo biti negativna. "
-        elif achievementsGot > achievementsMax:
+        elif int(achievementsGot) > int(achievementsMax):
             error = "Nemoras imeti vec achievementov kot je mozno brt 😭"
         elif "..." in [genre, platform]:
             error = "Izpolni vse podatke. "
