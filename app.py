@@ -3,8 +3,6 @@ from flask import Flask, render_template, request, redirect
 
 app = Flask(__name__)
 
-
-
 library_def = {
     1: {
         "gameName": "Factorio",
@@ -20,15 +18,6 @@ library_def = {
         "url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/427520/b45c330f8fcf3368074b64957981e000b5e485a1/capsule_616x353.jpg?t=1792752343"
     }
 }
-# library_save = json.dumps(library)
-# print(library_save)
-"""
-with open("library.json", "w", encoding="utf-8") as file:
-    json.dump(library, file, indent=4, ensure_ascii=False)
-
-with open("library.json", "r") as file:
-    library_json = json.load(file)
-"""
 
 def save_library(li):
     with open("library.json", "w", encoding="utf-8") as file:
@@ -47,7 +36,6 @@ def saved_library():
         for game_id, game_data in library_json.items()
     }
 library = saved_library()
-
 
 @app.route("/", methods=["GET", "POST"])
 def lib():
@@ -82,7 +70,6 @@ def lib():
                 if t != "":
                     tag.append(t)
 
-
             new_id = max(library, default=0) + 1
             library[new_id] = {
                 "gameName": gameName,
@@ -110,10 +97,7 @@ def lib():
 
         return render_template("index.html", library=filtered_library, error=error)
 
-
-
     return render_template("index.html",library=library, error=error)
-
 
 @app.route("/library/<int:id_game>")
 def games(id_game):
@@ -121,7 +105,6 @@ def games(id_game):
         return "Ta igra ne obstaja."
 
     return render_template("game.html", game=library[id_game])
-
 
 if __name__ == "__main__":
     app.run(debug=True)
