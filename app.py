@@ -32,8 +32,8 @@ def saved_library():
         return dict(library_def)
 
     return {
-        int(game_id): game_data
-        for game_id, game_data in library_json.items()
+        int(game_id): game
+        for game_id, game in library_json.items()
     }
 library = saved_library()
 
